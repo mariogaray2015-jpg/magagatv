@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAGAGA TV</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <style>
+    @font-face {
+      font-family: "RavieMagaga";
+      src: url("fonts/RAVIE.TTF") format("truetype");
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "InstrumentSerifMagaga";
+      src: url("fonts/InstrumentSerif-Italic.ttf") format("truetype");
+      font-style: italic;
+      font-display: swap;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #000000;
+      color: #FFFFFF;
+      font-family: "InstrumentSerifMagaga", Georgia, serif;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid #FFCC00;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      gap: 12px;
+    }
+
+    .date-box {
+      font-family: Arial, sans-serif;
+      font-size: 15px;
+      color: #FFFFFF;
+      min-width: 100px;
+    }
+
+    .brand {
+      font-family: "RavieMagaga", Arial, sans-serif;
+      color: #FFCC00;
+      font-size: 26px;
+      text-align: center;
+      letter-spacing: 1px;
+      flex: 1;
+    }
+
+    .meta-right {
+      font-family: Arial, sans-serif;
+      text-align: right;
+      min-width: 110px;
+    }
+
+    .weather-row {
+      font-size: 15px;
+      color: #FFFFFF;
+    }
+
+    .clock {
+      color: #FFCC00;
+      font-size: 19px;
+      font-weight: bold;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 16px;
+    }
+
+    .panel-title {
+      font-family: Arial, sans-serif;
+      color: #FFCC00;
+      font-size: 16px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .channel-list {
+      max-height: 72vh;
+      overflow-y: auto;
+      background-color: #0B0B0B;
+      border: 1px solid #262626;
+      border-radius: 6px;
+    }
+
+    .channel-item {
+      padding: 12px 14px;
+      border-bottom: 1px solid #1A1A1A;
+      font-size: 22px;
+      font-style: italic;
+      cursor: pointer;
+      color: #FFFFFF;
+    }
+
+    .channel-item:hover,
+    .channel-item.active {
+      background-color: #FFCC00;
+      color: #000000;
+      font-weight: bold;
+    }
+
+    .player-box {
+      background-color: #0B0B0B;
+      border: 1px solid #262626;
+      border-radius: 6px;
+      padding: 14px;
+    }
+
+    video {
+      width: 100%;
+      max-height: 58vh;
+      background-color: #000000;
+      border-radius: 4px;
+    }
+
+    .now-playing {
+      margin-top: 12px;
+      font-family: Arial, sans-serif;
+      color: #FFCC00;
+      font-size: 17px;
+      font-weight: bold;
+    }
+
+    .status-note {
+      margin-top: 6px;
+      font-family: Arial, sans-serif;
+      color: #CCCCCC;
+      font-size: 13px;
+    }
+
+    @media (max-width: 820px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .brand {
+        font-size: 19px;
+      }
+
+      .channel-list {
+        max-height: 36vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="date-box" id="dateText">--/--/----</div>
+    <div class="brand">MAGAGA TV</div>
+    <div class="meta-right">
+      <div class="weather-row">
+        <span id="weatherIcon"></span>
+        <span id="weatherText">--°C</span>
+      </div>
+      <div class="clock" id="clockText">--:--</div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section>
+      <div class="panel-title">Canales en Vivo</div>
+      <div class="channel-list" id="channelList"></div>
+    </section>
+
+    <section class="player-box">
+      <video id="video" controls autoplay playsinline></video>
+      <div class="now-playing" id="nowPlaying">Seleccioná un canal</div>
+      <div class="status-note" id="statusNote">Listo para reproducir</div>
+    </section>
+  </main>
+
+  <script>
+    const canales = [
+      { title: "Canal 26", url: "https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8" },
+      { title: "Canal 9", url: "https://unlimited1-saopaulo.dps.live/televidaar/televidaar.smil/playlist.m3u8" },
+      { title: "el trece", url: "https://live-01-02-eltrece.vodgc.net/eltrecetv/index.m3u8" },
+      { title: "Multivision", url: "https://videostream.shockmedia.com.ar:19360/multivisionfederal/multivisionfederal.m3u8" },
+      { title: "T5", url: "https://stream.t5satelital.blog/hls/t5satelitalweb.m3u8" },
+      { title: "Metro", url: "https://s.emisoras.tv:8081/metrotv/index.m3u8" },
+      { title: "CNN Español", url: "https://streaming.onnethn.com/CNN_ESPANOL/playlist.m3u8" },
+      { title: "FM PLUS", url: "https://v2.tustreaming.cl/fmplus/index.m3u8" },
+      { title: "TyC Sport", url: "https://live-04-11-tyc-app-web.vodgc.net/tyc24/index.m3u8" },
+      { title: "Garage TV", url: "https://stream1.sersat.com/hls/garagetv.m3u8?PlaylistM3UCL" },
+      { title: "Cinemax", url: "https://streaming.onnethn.com/CINEMAX/playlist.m3u8" }
+    ];
+
+    let hls = null;
+    const listEl = document.getElementById("channelList");
+    const videoEl = document.getElementById("video");
+    const nowPlayingEl = document.getElementById("nowPlaying");
+    const statusNoteEl = document.getElementById("statusNote");
+
+    function actualizarReloj() {
+      const now = new Date();
+      const d = String(now.getDate()).padStart(2, "0");
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const y = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+
+      document.getElementById("dateText").textContent = `${d}/${m}/${y}`;
+      document.getElementById("clockText").textContent = `${hh}:${mm}`;
+    }
+
+    async function cargarClima() {
+      try {
+        const url = "https://api.open-meteo.com/v1/forecast?latitude=-32.8895&longitude=-68.8458&current_weather=true";
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (data && data.current_weather) {
+          const temp = Math.round(data.current_weather.temperature);
+          const code = data.current_weather.weathercode;
+          let icono = "☁️";
+
+          if (code === 0 || code === 1) {
+            icono = "☀️";
+          } else if (code >= 51) {
+            icono = "🌧️";
+          }
+
+          document.getElementById("weatherIcon").textContent = icono;
+          document.getElementById("weatherText").textContent = `${temp}°C`;
+        }
+      } catch (err) {
+        document.getElementById("weatherText").textContent = "--°C";
+      }
+    }
+
+    function reproducirCanal(index) {
+      const canal = canales[index];
+      if (!canal) return;
+
+      document.querySelectorAll(".channel-item").forEach((el, i) => {
+        el.classList.toggle("active", i === index);
+      });
+
+      nowPlayingEl.textContent = `Reproduciendo: ${canal.title}`;
+      statusNoteEl.textContent = "Cargando señal...";
+
+      if (hls) {
+        hls.destroy();
+        hls = null;
+      }
+
+      if (videoEl.canPlayType("application/vnd.apple.mpegurl")) {
+        videoEl.src = canal.url;
+        videoEl.play()
+          .then(() => { statusNoteEl.textContent = "En vivo"; })
+          .catch(() => { statusNoteEl.textContent = "Tocá reproducir si el navegador bloqueó el autoplay"; });
+      } else if (window.Hls && Hls.isSupported()) {
+        hls = new Hls();
+        hls.loadSource(canal.url);
+        hls.attachMedia(videoEl);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          videoEl.play()
+            .then(() => { statusNoteEl.textContent = "En vivo"; })
+            .catch(() => { statusNoteEl.textContent = "Tocá reproducir si el navegador bloqueó el autoplay"; });
+        });
+        hls.on(Hls.Events.ERROR, (_, data) => {
+          if (data && data.fatal) {
+            statusNoteEl.textContent = "No se pudo abrir esta señal en el reproductor web";
+          }
+        });
+      } else {
+        videoEl.src = canal.url;
+        videoEl.play()
+          .then(() => { statusNoteEl.textContent = "En vivo"; })
+          .catch(() => { statusNoteEl.textContent = "Formato no compatible en este reproductor"; });
+      }
+    }
+
+    canales.forEach((canal, idx) => {
+      const item = document.createElement("div");
+      item.className = "channel-item";
+      item.textContent = canal.title;
+      item.onclick = () => reproducirCanal(idx);
+      listEl.appendChild(item);
+    });
+
+    actualizarReloj();
+    cargarClima();
+    setInterval(actualizarReloj, 15000);
+    setInterval(cargarClima, 900000);
+
+    if (canales.length > 0) {
+      reproducirCanal(0);
+    }
+  </script>
+</body>
+</html>
