@@ -192,7 +192,11 @@
       { title: "Cronica TV", url: "http://181.115.239.66:8000/play/a02r/index.m3u8" },
       { title: "Canal 26", url: "https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8" },
       { title: "Canal 9", url: "https://unlimited1-saopaulo.dps.live/televidaar/televidaar.smil/playlist.m3u8" },
-      { title: "El Nueve", url: "http://181.115.239.66:8000/play/a00k/index.m3u8" },
+      {
+        title: "El Nueve",
+        url: "http://181.115.239.66:8000/play/a00k/index.m3u8",
+        fallbackUrl: "http://15.204.246.24:8080/elnueveHD/index.m3u8"
+      },
       { title: "el trece", url: "https://live-01-02-eltrece.vodgc.net/eltrecetv/index.m3u8" },
       { title: "Multivision", url: "https://videostream.shockmedia.com.ar:19360/multivisionfederal/multivisionfederal.m3u8" },
       { title: "T5", url: "https://stream.t5satelital.blog/hls/t5satelitalweb.m3u8" },
@@ -290,16 +294,20 @@
       }
     }
 
-    function reproducirCanal(index, permitirAutoplay = true) {
+    function reproducirCanal(index, permitirAutoplay = true, usarFallback = false) {
       const canal = canales[index];
       if (!canal) return;
+
+      const streamUrl = usarFallback && canal.fallbackUrl ? canal.fallbackUrl : canal.url;
 
       document.querySelectorAll(".channel-item").forEach((el, i) => {
         el.classList.toggle("active", i === index);
       });
 
       nowPlayingEl.textContent = `Canal: ${canal.title}`;
-      statusNoteEl.textContent = permitirAutoplay ? "Cargando señal..." : "Listo: tocá reproducir para iniciar";
+      statusNoteEl.textContent = permitirAutoplay
+        ? (usarFallback ? "Probando señal alternativa..." : "Cargando señal...")
+        : "Listo: tocá reproducir para iniciar";
 
       if (hls) {
         hls.destroy();
@@ -310,17 +318,41 @@
       videoEl.removeAttribute("src");
       videoEl.load();
 
+      let recuperoIntentado = false;
+
+      const intentarFallback = () => {
+        if (!usarFallback && canal.fallbackUrl) {
+          reproducirCanal(index, permitirAutoplay, true);
+          return true;
+        }
+        return false;
+      };
+
       if (videoEl.canPlayType("application/vnd.apple.mpegurl")) {
-        videoEl.src = canal.url;
+        videoEl.src = streamUrl;
+        videoEl.onerror = () => {
+          if (!intentarFallback()) {
+            statusNoteEl.textContent = "Se cortó o no se pudo abrir esta señal";
+          }
+        };
         if (permitirAutoplay) {
           videoEl.play()
             .then(() => { statusNoteEl.textContent = "En vivo"; })
             .catch(() => { statusNoteEl.textContent = "Tocá reproducir para iniciar la señal"; });
         }
       } else if (window.Hls && Hls.isSupported()) {
-        hls = new Hls();
-        hls.loadSource(canal.url);
+        hls = new Hls({
+          enableWorker: true,
+          lowLatencyMode: false,
+          maxBufferLength: 30,
+          maxMaxBufferLength: 60,
+          manifestLoadingTimeOut: 12000,
+          fragLoadingTimeOut: 15000
+        });
+
+        hls.loadSource(streamUrl);
         hls.attachMedia(videoEl);
+
         hls.on(Hls.Events.MANIFEST_PARSED, () => {
           if (permitirAutoplay) {
             videoEl.play()
@@ -328,17 +360,35 @@
               .catch(() => { statusNoteEl.textContent = "Tocá reproducir para iniciar la señal"; });
           }
         });
+
         hls.on(Hls.Events.ERROR, (_, data) => {
-          if (data && data.fatal) {
-            if (hls) {
-              hls.destroy();
-              hls = null;
-            }
-            statusNoteEl.textContent = "No se pudo abrir esta señal en el reproductor web";
+          if (!data || !data.fatal) return;
+
+          if (data.type === Hls.ErrorTypes.NETWORK_ERROR && !recuperoIntentado) {
+            recuperoIntentado = true;
+            statusNoteEl.textContent = "Reconectando señal...";
+            hls.startLoad();
+            return;
+          }
+
+          if (data.type === Hls.ErrorTypes.MEDIA_ERROR && !recuperoIntentado) {
+            recuperoIntentado = true;
+            statusNoteEl.textContent = "Recuperando audio/video...";
+            hls.recoverMediaError();
+            return;
+          }
+
+          if (hls) {
+            hls.destroy();
+            hls = null;
+          }
+
+          if (!intentarFallback()) {
+            statusNoteEl.textContent = "La transmisión se cortó o no está disponible en web";
           }
         });
       } else {
-        videoEl.src = canal.url;
+        videoEl.src = streamUrl;
         if (permitirAutoplay) {
           videoEl.play()
             .then(() => { statusNoteEl.textContent = "En vivo"; })
