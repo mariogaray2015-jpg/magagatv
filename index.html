@@ -325,6 +325,7 @@
     let hls = null;
     let watchdogTimer = null;
     let canalActualIndex = -1;
+    let pausaManual = false;
     const listEl = document.getElementById("channelList");
     const searchEl = document.getElementById("channelSearch");
     const countEl = document.getElementById("channelCount");
@@ -390,28 +391,47 @@
       let ciclosQuieto = 0;
 
       watchdogTimer = setInterval(() => {
-        if (!permitirAutoplay || videoEl.paused) return;
+        if (!permitirAutoplay || videoEl.paused || pausaManual) return;
         const actual = videoEl.currentTime;
         if (Math.abs(actual - ultimoTiempo) < 0.05) {
           ciclosQuieto += 1;
-          if (ciclosQuieto >= 3 && hls) {
+          if (ciclosQuieto >= 2) {
             ciclosQuieto = 0;
             statusNoteEl.textContent = "Estabilizando señal en vivo...";
-            hls.startLoad();
+            if (videoEl.buffered && videoEl.buffered.length > 0) {
+              const finBuffer = videoEl.buffered.end(videoEl.buffered.length - 1);
+              if (finBuffer - actual > 1.5) {
+                videoEl.currentTime = Math.max(actual, finBuffer - 0.5);
+              }
+            }
+            if (hls) {
+              hls.startLoad();
+            }
             videoEl.play().catch(() => {});
           }
         } else {
           ciclosQuieto = 0;
           ultimoTiempo = actual;
         }
-      }, 2500);
+      }, 2000);
     }
+
+    videoEl.addEventListener("pause", () => {
+      if (!videoEl.seeking) {
+        pausaManual = true;
+      }
+    });
+
+    videoEl.addEventListener("play", () => {
+      pausaManual = false;
+    });
 
     function reproducirCanal(index, permitirAutoplay = true, usarFallback = false) {
       const canal = canales[index];
       if (!canal) return;
 
       canalActualIndex = index;
+      pausaManual = false;
       const streamUrl = usarFallback && canal.fallbackUrl ? canal.fallbackUrl : canal.url;
 
       actualizarEstadoActivo();
@@ -460,8 +480,11 @@
         hls = new Hls({
           enableWorker: true,
           lowLatencyMode: false,
+          startLevel: 0,
+          capLevelToPlayerSize: true,
           maxBufferLength: 35,
           maxMaxBufferLength: 75,
+          maxBufferHole: 1,
           manifestLoadingTimeOut: 15000,
           fragLoadingTimeOut: 18000,
           fragLoadingMaxRetry: 6,
@@ -470,6 +493,18 @@
 
         hls.loadSource(streamUrl);
         hls.attachMedia(videoEl);
+
+        const alPausar = () => {
+          if (!pausaManual && hls && permitirAutoplay) {
+            statusNoteEl.textContent = "Reanudando señal en vivo...";
+            hls.stopLoad();
+            hls.startLoad();
+            videoEl.play().catch(() => {});
+          }
+        };
+
+        videoEl.onpause = alPausar;
+        videoEl.onended = alPausar;
 
         hls.on(Hls.Events.MANIFEST_PARSED, () => {
           if (permitirAutoplay) {
