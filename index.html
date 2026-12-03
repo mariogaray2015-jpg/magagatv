@@ -1,748 +1,375 @@
 <!DOCTYPE html>
-
 <html lang="es">
-
 <head>
-
-<meta charset="UTF-8" />
-
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-<title>MAGAGA TV</title>
-
-<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
-
-<style>
-
-@font-face {
-
-font-family: "RavieMagaga";
-
-src: url("fonts/RAVIE.TTF") format("truetype");
-
-font-display: swap;
-
-}
-
-
-
-@font-face {
-
-font-family: "InstrumentSerifMagaga";
-
-src: url("fonts/InstrumentSerif-Italic.ttf") format("truetype");
-
-font-style: italic;
-
-font-display: swap;
-
-}
-
-
-
-{
-box-sizing: border-box;
-
-margin: 0;
-
-padding: 0;
-
-}
-
-
-
-body {
-
-background-color: #000000;
-
-color: #FFFFFF;
-
-font-family: "InstrumentSerifMagaga", Georgia, serif;
-
-min-height: 100vh;
-
-padding: 16px;
-
-}
-
-
-
-.topbar {
-
-display: flex;
-
-justify-content: space-between;
-
-align-items: center;
-
-border-bottom: 3px solid #FFCC00;
-
-padding-bottom: 10px;
-
-margin-bottom: 16px;
-
-gap: 12px;
-
-}
-
-
-
-.date-box {
-
-font-family: Arial, sans-serif;
-
-font-size: 15px;
-
-color: #FFFFFF;
-
-min-width: 100px;
-
-}
-
-
-
-.brand {
-
-font-family: "RavieMagaga", Arial, sans-serif;
-
-color: #FFCC00;
-
-font-size: 26px;
-
-text-align: center;
-
-letter-spacing: 1px;
-
-flex: 1;
-
-}
-
-
-
-.meta-right {
-
-font-family: Arial, sans-serif;
-
-text-align: right;
-
-min-width: 110px;
-
-}
-
-
-
-.weather-row {
-
-font-size: 15px;
-
-color: #FFFFFF;
-
-}
-
-
-
-.clock {
-
-color: #FFCC00;
-
-font-size: 19px;
-
-font-weight: bold;
-
-}
-
-
-
-.layout {
-
-display: grid;
-
-grid-template-columns: 320px 1fr;
-
-gap: 16px;
-
-}
-
-
-
-.panel-title {
-
-font-family: Arial, sans-serif;
-
-color: #FFCC00;
-
-font-size: 16px;
-
-font-weight: bold;
-
-margin-bottom: 10px;
-
-}
-
-
-
-.channel-list {
-
-max-height: 72vh;
-
-overflow-y: auto;
-
-background-color: #0B0B0B;
-
-border: 1px solid #262626;
-
-border-radius: 6px;
-
-}
-
-
-
-.channel-item {
-
-padding: 12px 14px;
-
-border-bottom: 1px solid #1A1A1A;
-
-font-size: 22px;
-
-font-style: italic;
-
-cursor: pointer;
-
-color: #FFFFFF;
-
-outline: none;
-
-}
-
-
-
-.channel-item:hover,
-
-.channel-item:focus,
-
-.channel-item.active {
-
-background-color: #FFCC00;
-
-color: #000000;
-
-font-weight: bold;
-
-}
-
-
-
-.player-box {
-
-background-color: #0B0B0B;
-
-border: 1px solid #262626;
-
-border-radius: 6px;
-
-padding: 14px;
-
-}
-
-
-
-video {
-
-width: 100%;
-
-max-height: 58vh;
-
-background-color: #000000;
-
-border-radius: 4px;
-
-}
-
-
-
-.now-playing {
-
-margin-top: 12px;
-
-font-family: Arial, sans-serif;
-
-color: #FFCC00;
-
-font-size: 17px;
-
-font-weight: bold;
-
-}
-
-
-
-.status-note {
-
-margin-top: 6px;
-
-font-family: Arial, sans-serif;
-
-color: #CCCCCC;
-
-font-size: 13px;
-
-}
-
-
-
-@media (max-width: 820px) {
-
-.layout {
-
-grid-template-columns: 1fr;
-
-}
-
-
-
-.brand {
-
-font-size: 19px;
-
-}
-
-
-
-.channel-list {
-
-max-height: 36vh;
-
-}
-
-}
-
-</style>
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAGAGA TV</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <style>
+    @font-face {
+      font-family: "RavieMagaga";
+      src: url("fonts/RAVIE.TTF") format("truetype");
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "InstrumentSerifMagaga";
+      src: url("fonts/InstrumentSerif-Italic.ttf") format("truetype");
+      font-style: italic;
+      font-display: swap;
+    }
+
+- {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #000000;
+      color: #FFFFFF;
+      font-family: "InstrumentSerifMagaga", Georgia, serif;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid #FFCC00;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      gap: 12px;
+    }
+
+    .date-box {
+      font-family: Arial, sans-serif;
+      font-size: 15px;
+      color: #FFFFFF;
+      min-width: 100px;
+    }
+
+    .brand {
+      font-family: "RavieMagaga", Arial, sans-serif;
+      color: #FFCC00;
+      font-size: 26px;
+      text-align: center;
+      letter-spacing: 1px;
+      flex: 1;
+    }
+
+    .meta-right {
+      font-family: Arial, sans-serif;
+      text-align: right;
+      min-width: 110px;
+    }
+
+    .weather-row {
+      font-size: 15px;
+      color: #FFFFFF;
+    }
+
+    .clock {
+      color: #FFCC00;
+      font-size: 19px;
+      font-weight: bold;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 16px;
+    }
+
+    .panel-title {
+      font-family: Arial, sans-serif;
+      color: #FFCC00;
+      font-size: 16px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .channel-list {
+      max-height: 72vh;
+      overflow-y: auto;
+      background-color: #0B0B0B;
+      border: 1px solid #262626;
+      border-radius: 6px;
+    }
+
+    .channel-item {
+      padding: 12px 14px;
+      border-bottom: 1px solid #1A1A1A;
+      font-size: 22px;
+      font-style: italic;
+      cursor: pointer;
+      color: #FFFFFF;
+      outline: none;
+    }
+
+    .channel-item:hover,
+    .channel-item:focus,
+    .channel-item.active {
+      background-color: #FFCC00;
+      color: #000000;
+      font-weight: bold;
+    }
+
+    .player-box {
+      background-color: #0B0B0B;
+      border: 1px solid #262626;
+      border-radius: 6px;
+      padding: 14px;
+    }
+
+    video {
+      width: 100%;
+      max-height: 58vh;
+      background-color: #000000;
+      border-radius: 4px;
+    }
+
+    .now-playing {
+      margin-top: 12px;
+      font-family: Arial, sans-serif;
+      color: #FFCC00;
+      font-size: 17px;
+      font-weight: bold;
+    }
+
+    .status-note {
+      margin-top: 6px;
+      font-family: Arial, sans-serif;
+      color: #CCCCCC;
+      font-size: 13px;
+    }
+
+    @media (max-width: 820px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .brand {
+        font-size: 19px;
+      }
+
+      .channel-list {
+        max-height: 36vh;
+      }
+    }
+  </style>
 </head>
-
 <body>
-
-<header class="topbar">
-
-<div class="date-box" id="dateText">--/--/----</div>
-
-<div class="brand">MAGAGA TV</div>
-
-<div class="meta-right">
-
-<div class="weather-row">
-
-<span id="weatherIcon"></span>
-
-<span id="weatherText">--°C</span>
-
-</div>
-
-<div class="clock" id="clockText">--:--</div>
-
-</div>
-
-</header>
-
-
-
-<main class="layout">
-
-<section>
-
-<div class="panel-title">Canales en Vivo</div>
-
-<div class="channel-list" id="channelList"></div>
-
-</section>
-
-
-
-<section class="player-box">
-
-<video id="video" controls playsinline></video>
-
-<div class="now-playing" id="nowPlaying">Seleccioná un canal</div>
-
-<div class="status-note" id="statusNote">Tocá un canal para reproducir</div>
-
-</section>
-
-</main>
-
-
-
-<script>
-
-const canales = [
-
-{ title: "C5N", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/546261" },
-
-{ title: "Cronica TV", url: "http://181.115.239.66:8000/play/a02r/index.m3u8" },
-
-{ title: "Canal 26", url: "https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8" },
-
-{ title: "Canal 9", url: "https://unlimited1-saopaulo.dps.live/televidaar/televidaar.smil/playlist.m3u8" },
-
-{ title: "El Nueve", url: "http://181.115.239.66:8000/play/a00k/index.m3u8" },
-
-{ title: "el trece", url: "https://live-01-02-eltrece.vodgc.net/eltrecetv/index.m3u8" },
-
-{ title: "Multivision", url: "https://videostream.shockmedia.com.ar:19360/multivisionfederal/multivisionfederal.m3u8" },
-
-{ title: "T5", url: "https://stream.t5satelital.blog/hls/t5satelitalweb.m3u8" },
-
-{ title: "Telefe HD", url: "http://45.134.141.161:2200/ARG/TELEFE_HD/index.m3u8" },
-
-{ title: "Metro", url: "https://s.emisoras.tv:8081/metrotv/index.m3u8" },
-
-{ title: "CNN Español", url: "https://streaming.onnethn.com/CNN_ESPANOL/playlist.m3u8" },
-
-{ title: "FM PLUS", url: "https://v2.tustreaming.cl/fmplus/index.m3u8" },
-
-{ title: "Fox Sport", url: "http://45.188.229.33:8000/play/a1dh/index.m3u8" },
-
-{ title: "TyC Sport", url: "https://live-04-11-tyc-app-web.vodgc.net/tyc24/index.m3u8" },
-
-{ title: "Dsport TV", url: "http://191.97.59.33:8000/play/a09t/index.m3u8" },
-
-{ title: "ESPN", url: "http://45.188.229.33:8000/play/a1az/index.m3u8" },
-
-{ title: "ESPN 2", url: "http://190.60.37.154:45000/play/a039/index.m3u8" },
-
-{ title: "ESPN 3", url: "http://190.60.37.154:45000/play/a04u/index.m3u8" },
-
-{ title: "ESPN 4", url: "http://181.78.197.59:8000/play/a07n/index.m3u8" },
-
-{ title: "Espn 5", url: "http://45.167.1.136:8000/play/a04g" },
-
-{ title: "ESPN premiun", url: "http://45.134.141.161:2200/ARG/ESPN_Premium_Argentina_HD/tracks-v1a1/mono.m3u8" },
-
-{ title: "TNT premiun", url: "http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/86.m3u8" },
-
-{ title: "Golf Channel", url: "http://15.204.246.24:8080/GolfChannelHD/index.m3u8" },
-
-{ title: "Baby TV", url: "http://181.115.239.66:8000/play/a02y/index.m3u8" },
-
-{ title: "Disney Channel", url: "http://190.60.37.154:45000/play/a03b/index.m3u8" },
-
-{ title: "Animal Planet", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167558" },
-
-{ title: "NAT GEO", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167584" },
-
-{ title: "Discovery", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167560" },
-
-{ title: "History", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167576" },
-
-{ title: "History 2", url: "http://181.225.190.242:8000/play/a023" },
-
-{ title: "Discovery THEATER", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167569" },
-
-{ title: "HGTV", url: "http://38.87.224.19:2220/play/a01p/index.m3u8" },
-
-{ title: "Discovery Science", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167568" },
-
-{ title: "Garage TV", url: "https://stream1.sersat.com/hls/garagetv.m3u8?PlaylistM3UCL" },
-
-{ title: "Turbo", url: "http://190.60.37.154:45000/play/a04s/index.m3u8" },
-
-{ title: "Discovery World", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167575" },
-
-{ title: "Discovery h&h", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167565" },
-
-{ title: "Discovery ID", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/159240" },
-
-{ title: "Star Channel", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167074" },
-
-{ title: "Universal TV", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167091" },
-
-{ title: "Warner Channel", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167084" },
-
-{ title: "Sony Channel", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167549" },
-
-{ title: "AXN", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167065" },
-
-{ title: "TNT SERIES", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167542" },
-
-{ title: "CINECANAL", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167504" },
-
-{ title: "Cinemax", url: "https://streaming.onnethn.com/CINEMAX/playlist.m3u8" },
-
-{ title: "Space", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167532" },
-
-{ title: "TNT", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167539" },
-
-{ title: "Lifetime", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167616" },
-
-{ title: "Sony Movies", url: "http://45.188.229.33:8000/play/a1az/index.m3u8" },
-
-{ title: "A&E", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167063" },
-
-{ title: "Golden", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167513" },
-
-{ title: "HBO", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167517" },
-
-{ title: "HBO 2", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167518" },
-
-{ title: "HBO Xtreme", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167552" },
-
-{ title: "HBO Family", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167523" },
-
-{ title: "Ciudad Magazine", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/546284" }
-
-];
-
-
-
-let hls = null;
-
-const listEl = document.getElementById("channelList");
-
-const videoEl = document.getElementById("video");
-
-const nowPlayingEl = document.getElementById("nowPlaying");
-
-const statusNoteEl = document.getElementById("statusNote");
-
-
-
-function actualizarReloj() {
-
-const now = new Date();
-
-const d = String(now.getDate()).padStart(2, "0");
-
-const m = String(now.getMonth() + 1).padStart(2, "0");
-
-const y = now.getFullYear();
-
-const hh = String(now.getHours()).padStart(2, "0");
-
-const mm = String(now.getMinutes()).padStart(2, "0");
-
-
-
-document.getElementById("dateText").textContent = `${d}/${m}/${y}`;
-
-document.getElementById("clockText").textContent = `${hh}:${mm}`;
-
-}
-
-
-
-async function cargarClima() {
-
-try {
-
-const url = "https://api.open-meteo.com/v1/forecast?latitude=-32.8895&longitude=-68.8458&current_weather=true";
-
-const res = await fetch(url);
-
-const data = await res.json();
-
-
-
-if (data && data.current_weather) {
-
-const temp = Math.round(data.current_weather.temperature);
-
-const code = data.current_weather.weathercode;
-
-let icono = "☁️";
-
-
-
-if (code === 0 || code === 1) {
-
-icono = "☀️";
-
-} else if (code >= 51) {
-
-icono = "🌧️";
-
-}
-
-
-
-document.getElementById("weatherIcon").textContent = icono;
-
-document.getElementById("weatherText").textContent = `${temp}°C`;
-
-}
-
-} catch (err) {
-
-document.getElementById("weatherText").textContent = "--°C";
-
-}
-
-}
-
-
-
-function reproducirCanal(index, permitirAutoplay = true) {
-
-const canal = canales[index];
-
-if (!canal) return;
-
-
-
-document.querySelectorAll(".channel-item").forEach((el, i) => {
-
-el.classList.toggle("active", i === index);
-
-});
-
-
-
-nowPlayingEl.textContent = `Canal: ${canal.title}`;
-
-statusNoteEl.textContent = permitirAutoplay ? "Cargando señal..." : "Listo: tocá reproducir para iniciar";
-
-
-
-if (hls) {
-
-hls.destroy();
-
-hls = null;
-
-}
-
-
-
-videoEl.pause();
-
-videoEl.removeAttribute("src");
-
-videoEl.load();
-
-
-
-if (videoEl.canPlayType("application/vnd.apple.mpegurl")) {
-
-videoEl.src = canal.url;
-
-if (permitirAutoplay) {
-
-videoEl.play()
-
-.then(() => { statusNoteEl.textContent = "En vivo"; })
-
-.catch(() => { statusNoteEl.textContent = "Tocá reproducir para iniciar la señal"; });
-
-}
-
-} else if (window.Hls && Hls.isSupported()) {
-
-hls = new Hls();
-
-hls.loadSource(canal.url);
-
-hls.attachMedia(videoEl);
-
-hls.on(Hls.Events.MANIFEST_PARSED, () => {
-
-if (permitirAutoplay) {
-
-videoEl.play()
-
-.then(() => { statusNoteEl.textContent = "En vivo"; })
-
-.catch(() => { statusNoteEl.textContent = "Tocá reproducir para iniciar la señal"; });
-
-}
-
-});
-
-hls.on(Hls.Events.ERROR, (_, data) => {
-
-if (data && data.fatal) {
-
-if (hls) {
-
-hls.destroy();
-
-hls = null;
-
-}
-
-statusNoteEl.textContent = "No se pudo abrir esta señal en el reproductor web";
-
-}
-
-});
-
-} else {
-
-videoEl.src = canal.url;
-
-if (permitirAutoplay) {
-
-videoEl.play()
-
-.then(() => { statusNoteEl.textContent = "En vivo"; })
-
-.catch(() => { statusNoteEl.textContent = "Formato no compatible en este reproductor"; });
-
-}
-
-}
-
-}
-
-
-
-canales.forEach((canal, idx) => {
-
-const item = document.createElement("div");
-
-item.className = "channel-item";
-
-item.textContent = canal.title;
-
-item.tabIndex = 0;
-
-item.onclick = () => reproducirCanal(idx, true);
-
-item.onkeydown = (e) => {
-
-if (e.key === "Enter" || e.key === " ") {
-
-e.preventDefault();
-
-reproducirCanal(idx, true);
-
-}
-
-};
-
-listEl.appendChild(item);
-
-});
-
-
-
-actualizarReloj();
-
-cargarClima();
-
-setInterval(actualizarReloj, 15000);
-
-setInterval(cargarClima, 900000);
-
-
-
-if (canales.length > 0) {
-
-reproducirCanal(0, false);
-
-}
-
-</script>
-
+  <header class="topbar">
+    <div class="date-box" id="dateText">--/--/----</div>
+    <div class="brand">MAGAGA TV</div>
+    <div class="meta-right">
+      <div class="weather-row">
+        <span id="weatherIcon"></span>
+        <span id="weatherText">--°C</span>
+      </div>
+      <div class="clock" id="clockText">--:--</div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section>
+      <div class="panel-title">Canales en Vivo</div>
+      <div class="channel-list" id="channelList"></div>
+    </section>
+
+    <section class="player-box">
+      <video id="video" controls playsinline></video>
+      <div class="now-playing" id="nowPlaying">Seleccioná un canal</div>
+      <div class="status-note" id="statusNote">Tocá un canal para reproducir</div>
+    </section>
+  </main>
+
+  <script>
+    const canales = [
+      { title: "C5N", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/546261" },
+      { title: "Cronica TV", url: "http://181.115.239.66:8000/play/a02r/index.m3u8" },
+      { title: "Canal 26", url: "https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8" },
+      { title: "Canal 9", url: "https://unlimited1-saopaulo.dps.live/televidaar/televidaar.smil/playlist.m3u8" },
+      { title: "El Nueve", url: "http://181.115.239.66:8000/play/a00k/index.m3u8" },
+      { title: "el trece", url: "https://live-01-02-eltrece.vodgc.net/eltrecetv/index.m3u8" },
+      { title: "Multivision", url: "https://videostream.shockmedia.com.ar:19360/multivisionfederal/multivisionfederal.m3u8" },
+      { title: "T5", url: "https://stream.t5satelital.blog/hls/t5satelitalweb.m3u8" },
+      { title: "Telefe HD", url: "http://45.134.141.161:2200/ARG/TELEFE_HD/index.m3u8" },
+      { title: "Metro", url: "https://s.emisoras.tv:8081/metrotv/index.m3u8" },
+      { title: "CNN Español", url: "https://streaming.onnethn.com/CNN_ESPANOL/playlist.m3u8" },
+      { title: "FM PLUS", url: "https://v2.tustreaming.cl/fmplus/index.m3u8" },
+      { title: "Fox Sport", url: "http://45.188.229.33:8000/play/a1dh/index.m3u8" },
+      { title: "TyC Sport", url: "https://live-04-11-tyc-app-web.vodgc.net/tyc24/index.m3u8" },
+      { title: "Dsport TV", url: "http://191.97.59.33:8000/play/a09t/index.m3u8" },
+      { title: "ESPN", url: "http://45.188.229.33:8000/play/a1az/index.m3u8" },
+      { title: "ESPN 2", url: "http://190.60.37.154:45000/play/a039/index.m3u8" },
+      { title: "ESPN 3", url: "http://190.60.37.154:45000/play/a04u/index.m3u8" },
+      { title: "ESPN 4", url: "http://181.78.197.59:8000/play/a07n/index.m3u8" },
+      { title: "Espn 5", url: "http://45.167.1.136:8000/play/a04g" },
+      { title: "ESPN premiun", url: "http://45.134.141.161:2200/ARG/ESPN_Premium_Argentina_HD/tracks-v1a1/mono.m3u8" },
+      { title: "TNT premiun", url: "http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/86.m3u8" },
+      { title: "Golf Channel", url: "http://15.204.246.24:8080/GolfChannelHD/index.m3u8" },
+      { title: "Baby TV", url: "http://181.115.239.66:8000/play/a02y/index.m3u8" },
+      { title: "Disney Channel", url: "http://190.60.37.154:45000/play/a03b/index.m3u8" },
+      { title: "Animal Planet", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167558" },
+      { title: "NAT GEO", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167584" },
+      { title: "Discovery", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167560" },
+      { title: "History", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167576" },
+      { title: "History 2", url: "http://181.225.190.242:8000/play/a023" },
+      { title: "Discovery THEATER", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167569" },
+      { title: "HGTV", url: "http://38.87.224.19:2220/play/a01p/index.m3u8" },
+      { title: "Discovery Science", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167568" },
+      { title: "Garage TV", url: "https://stream1.sersat.com/hls/garagetv.m3u8?PlaylistM3UCL" },
+      { title: "Turbo", url: "http://190.60.37.154:45000/play/a04s/index.m3u8" },
+      { title: "Discovery World", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167575" },
+      { title: "Discovery h&h", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167565" },
+      { title: "Discovery ID", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/159240" },
+      { title: "Star Channel", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167074" },
+      { title: "Universal TV", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167091" },
+      { title: "Warner Channel", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167084" },
+      { title: "Sony Channel", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167549" },
+      { title: "AXN", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167065" },
+      { title: "TNT SERIES", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167542" },
+      { title: "CINECANAL", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167504" },
+      { title: "Cinemax", url: "https://streaming.onnethn.com/CINEMAX/playlist.m3u8" },
+      { title: "Space", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167532" },
+      { title: "TNT", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167539" },
+      { title: "Lifetime", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167616" },
+      { title: "Sony Movies", url: "http://45.188.229.33:8000/play/a1az/index.m3u8" },
+      { title: "A&E", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167063" },
+      { title: "Golden", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167513" },
+      { title: "HBO", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167517" },
+      { title: "HBO 2", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167518" },
+      { title: "HBO Xtreme", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167552" },
+      { title: "HBO Family", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/167523" },
+      { title: "Ciudad Magazine", url: "http://iptvpremium.ink:55577/Segund823/Segund823s/546284" }
+    ];
+
+    let hls = null;
+    const listEl = document.getElementById("channelList");
+    const videoEl = document.getElementById("video");
+    const nowPlayingEl = document.getElementById("nowPlaying");
+    const statusNoteEl = document.getElementById("statusNote");
+
+    function actualizarReloj() {
+      const now = new Date();
+      const d = String(now.getDate()).padStart(2, "0");
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const y = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+
+      document.getElementById("dateText").textContent = `${d}/${m}/${y}`;
+      document.getElementById("clockText").textContent = `${hh}:${mm}`;
+    }
+
+    async function cargarClima() {
+      try {
+        const url = "https://api.open-meteo.com/v1/forecast?latitude=-32.8895&longitude=-68.8458&current_weather=true";
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (data && data.current_weather) {
+          const temp = Math.round(data.current_weather.temperature);
+          const code = data.current_weather.weathercode;
+          let icono = "☁️";
+
+          if (code === 0 || code === 1) {
+            icono = "☀️";
+          } else if (code >= 51) {
+            icono = "🌧️";
+          }
+
+          document.getElementById("weatherIcon").textContent = icono;
+          document.getElementById("weatherText").textContent = `${temp}°C`;
+        }
+      } catch (err) {
+        document.getElementById("weatherText").textContent = "--°C";
+      }
+    }
+
+    function reproducirCanal(index, permitirAutoplay = true) {
+      const canal = canales[index];
+      if (!canal) return;
+
+      document.querySelectorAll(".channel-item").forEach((el, i) => {
+        el.classList.toggle("active", i === index);
+      });
+
+      nowPlayingEl.textContent = `Canal: ${canal.title}`;
+      statusNoteEl.textContent = permitirAutoplay ? "Cargando señal..." : "Listo: tocá reproducir para iniciar";
+
+      if (hls) {
+        hls.destroy();
+        hls = null;
+      }
+
+      videoEl.pause();
+      videoEl.removeAttribute("src");
+      videoEl.load();
+
+      if (videoEl.canPlayType("application/vnd.apple.mpegurl")) {
+        videoEl.src = canal.url;
+        if (permitirAutoplay) {
+          videoEl.play()
+            .then(() => { statusNoteEl.textContent = "En vivo"; })
+            .catch(() => { statusNoteEl.textContent = "Tocá reproducir para iniciar la señal"; });
+        }
+      } else if (window.Hls && Hls.isSupported()) {
+        hls = new Hls();
+        hls.loadSource(canal.url);
+        hls.attachMedia(videoEl);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          if (permitirAutoplay) {
+            videoEl.play()
+              .then(() => { statusNoteEl.textContent = "En vivo"; })
+              .catch(() => { statusNoteEl.textContent = "Tocá reproducir para iniciar la señal"; });
+          }
+        });
+        hls.on(Hls.Events.ERROR, (_, data) => {
+          if (data && data.fatal) {
+            if (hls) {
+              hls.destroy();
+              hls = null;
+            }
+            statusNoteEl.textContent = "No se pudo abrir esta señal en el reproductor web";
+          }
+        });
+      } else {
+        videoEl.src = canal.url;
+        if (permitirAutoplay) {
+          videoEl.play()
+            .then(() => { statusNoteEl.textContent = "En vivo"; })
+            .catch(() => { statusNoteEl.textContent = "Formato no compatible en este reproductor"; });
+        }
+      }
+    }
+
+    canales.forEach((canal, idx) => {
+      const item = document.createElement("div");
+      item.className = "channel-item";
+      item.textContent = canal.title;
+      item.tabIndex = 0;
+      item.onclick = () => reproducirCanal(idx, true);
+      item.onkeydown = (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          reproducirCanal(idx, true);
+        }
+      };
+      listEl.appendChild(item);
+    });
+
+    actualizarReloj();
+    cargarClima();
+    setInterval(actualizarReloj, 15000);
+    setInterval(cargarClima, 900000);
+
+    if (canales.length > 0) {
+      reproducirCanal(0, false);
+    }
+  </script>
 </body>
-
-</html>
+</html> el nueve reproduce y se corta al momento
