@@ -323,6 +323,7 @@
     ];
 
     let hls = null;
+    let watchdogTimer = null;
     let canalActualIndex = -1;
     const listEl = document.getElementById("channelList");
     const searchEl = document.getElementById("channelSearch");
@@ -331,6 +332,13 @@
     const nowPlayingEl = document.getElementById("nowPlaying");
     const statusNoteEl = document.getElementById("statusNote");
     const muteBtn = document.getElementById("muteBtn");
+
+    function limpiarWatchdog() {
+      if (watchdogTimer) {
+        clearInterval(watchdogTimer);
+        watchdogTimer = null;
+      }
+    }
 
     function actualizarReloj() {
       const now = new Date();
@@ -376,6 +384,29 @@
       });
     }
 
+    function iniciarWatchdog(permitirAutoplay) {
+      limpiarWatchdog();
+      let ultimoTiempo = -1;
+      let ciclosQuieto = 0;
+
+      watchdogTimer = setInterval(() => {
+        if (!permitirAutoplay || videoEl.paused) return;
+        const actual = videoEl.currentTime;
+        if (Math.abs(actual - ultimoTiempo) < 0.05) {
+          ciclosQuieto += 1;
+          if (ciclosQuieto >= 3 && hls) {
+            ciclosQuieto = 0;
+            statusNoteEl.textContent = "Estabilizando señal en vivo...";
+            hls.startLoad();
+            videoEl.play().catch(() => {});
+          }
+        } else {
+          ciclosQuieto = 0;
+          ultimoTiempo = actual;
+        }
+      }, 2500);
+    }
+
     function reproducirCanal(index, permitirAutoplay = true, usarFallback = false) {
       const canal = canales[index];
       if (!canal) return;
@@ -389,6 +420,7 @@
         ? (usarFallback ? "Probando señal alternativa..." : "Cargando señal...")
         : "Listo: tocá reproducir para iniciar";
 
+      limpiarWatchdog();
       if (hls) {
         hls.destroy();
         hls = null;
@@ -398,7 +430,8 @@
       videoEl.removeAttribute("src");
       videoEl.load();
 
-      let recuperoIntentado = false;
+      let reintentosRed = 0;
+      let reintentosMedia = 0;
 
       const intentarFallback = () => {
         if (!usarFallback && canal.fallbackUrl) {
@@ -417,17 +450,22 @@
         };
         if (permitirAutoplay) {
           videoEl.play()
-            .then(() => { statusNoteEl.textContent = "En vivo"; })
+            .then(() => {
+              statusNoteEl.textContent = "En vivo";
+              iniciarWatchdog(true);
+            })
             .catch(() => { statusNoteEl.textContent = "Tocá reproducir para iniciar la señal"; });
         }
       } else if (window.Hls && Hls.isSupported()) {
         hls = new Hls({
           enableWorker: true,
           lowLatencyMode: false,
-          maxBufferLength: 30,
-          maxMaxBufferLength: 60,
-          manifestLoadingTimeOut: 12000,
-          fragLoadingTimeOut: 15000
+          maxBufferLength: 35,
+          maxMaxBufferLength: 75,
+          manifestLoadingTimeOut: 15000,
+          fragLoadingTimeOut: 18000,
+          fragLoadingMaxRetry: 6,
+          manifestLoadingMaxRetry: 5
         });
 
         hls.loadSource(streamUrl);
@@ -436,7 +474,10 @@
         hls.on(Hls.Events.MANIFEST_PARSED, () => {
           if (permitirAutoplay) {
             videoEl.play()
-              .then(() => { statusNoteEl.textContent = "En vivo"; })
+              .then(() => {
+                statusNoteEl.textContent = "En vivo";
+                iniciarWatchdog(true);
+              })
               .catch(() => { statusNoteEl.textContent = "Tocá reproducir para iniciar la señal"; });
           }
         });
@@ -444,27 +485,28 @@
         hls.on(Hls.Events.ERROR, (_, data) => {
           if (!data || !data.fatal) return;
 
-          if (data.type === Hls.ErrorTypes.NETWORK_ERROR && !recuperoIntentado) {
-            recuperoIntentado = true;
-            statusNoteEl.textContent = "Reconectando señal...";
+          if (data.type === Hls.ErrorTypes.NETWORK_ERROR && reintentosRed < 3) {
+            reintentosRed += 1;
+            statusNoteEl.textContent = `Reconectando señal (${reintentosRed}/3)...`;
             hls.startLoad();
             return;
           }
 
-          if (data.type === Hls.ErrorTypes.MEDIA_ERROR && !recuperoIntentado) {
-            recuperoIntentado = true;
-            statusNoteEl.textContent = "Recuperando audio/video...";
+          if (data.type === Hls.ErrorTypes.MEDIA_ERROR && reintentosMedia < 3) {
+            reintentosMedia += 1;
+            statusNoteEl.textContent = `Recuperando audio/video (${reintentosMedia}/3)...`;
             hls.recoverMediaError();
             return;
           }
 
+          limpiarWatchdog();
           if (hls) {
             hls.destroy();
             hls = null;
           }
 
           if (!intentarFallback()) {
-            statusNoteEl.textContent = "La transmisión se cortó o no está disponible en web";
+            statusNoteEl.textContent = "La transmisión se cortó en el origen o no responde";
           }
         });
       } else {
